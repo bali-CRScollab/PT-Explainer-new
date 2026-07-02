@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Permanence Trust — an explainer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #24221f;
+  --bg-elev:      #2a2724;
+  --card:         #302d27;
+  --card-elev:    #38342d;
+  --muted:        #4a4439;
+  --border:       #5a5345;
+  --border-soft:  #463f35;
+
+  --fg:           #ede4d4;
+  --fg-muted:     #a8a096;
+  --fg-faint:     #7a7266;
+
+  --primary:      #8a9f7b;
+  --primary-dim:  #71856a;
+  --primary-soft: rgba(138,159,123,0.12);
+
+  --accent:       #a18f5c;
+  --accent-dim:   #8a7a4e;
+  --accent-soft:  rgba(161,143,92,0.12);
+
+  --destructive:  #b5766a;
+  --destructive-soft: rgba(181,118,106,0.10);
+
+  --orange:       #c89563;
+
+  --radius: 0.425rem;
+  --shadow-sm: 3px 3px 2px 0px #221f1c26, 3px 1px 2px -1px #221f1c26;
+  --shadow-md: 3px 3px 2px 0px #221f1c26, 3px 2px 4px -1px #221f1c26;
+
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-body:  'Merriweather', Georgia, serif;
+  --font-mono:  'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.005em;
+}
+
+.eyebrow {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--primary);
+  display: inline-block;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--primary-soft);
+}
+.eyebrow.accent { color: var(--accent); background: var(--accent-soft); }
+
+/* ─── Top bar ─── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(36,34,31,0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--fg);
+}
+.brand-mark {
+  width: 22px; height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dim) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #2a2521;
+}
+.topnav { display: flex; gap: 28px; font-family: var(--font-serif); font-size: 13px; }
+.topnav a { color: var(--fg-muted); text-decoration: none; transition: color 0.15s; }
+.topnav a:hover { color: var(--primary); }
+@media (max-width: 720px) { .topnav { display: none; } }
+
+/* ─── Banner ─── */
+.banner {
+  max-width: 1180px;
+  margin: 20px auto 0;
+  padding: 11px 20px;
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  color: var(--fg-muted);
+  line-height: 1.5;
+}
+.banner strong { color: var(--accent); font-weight: 600; }
+
+/* ─── Shell ─── */
+.shell { max-width: 1180px; margin: 0 auto; padding: 0 32px 80px; }
+.narrow { max-width: 720px; margin: 0 auto; }
+
+/* ─── Hero ─── */
+.hero { padding: 70px 0 56px; }
+.hero h1 {
+  font-family: var(--font-serif);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin-top: 22px;
+}
+.hero .lede {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--primary);
+  margin-top: 18px;
+  max-width: 640px;
+}
+.hero .lede em { font-style: italic; color: var(--accent); }
+.hero .desc {
+  margin-top: 22px;
+  max-width: 620px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--fg);
+  opacity: 0.88;
+}
+@media (max-width: 640px) {
+  .hero h1 { font-size: 38px; }
+  .hero .lede { font-size: 18px; }
+}
+
+/* ─── Callout ─── */
+.callout {
+  margin-top: 32px;
+  padding: 16px 20px 18px;
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+.callout-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.callout-title::before {
+  content: '';
+  width: 14px; height: 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.callout-body {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.callout-body strong { color: var(--fg); font-weight: 600; }
+.callout-body .num { color: var(--accent); font-weight: 600; }
+
+/* ─── Project params grid (under hero) ─── */
+.params-grid {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--card);
+}
+.params-cell { padding: 16px 20px; }
+.params-cell + .params-cell { border-left: 1px solid var(--border-soft); }
+.params-label {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-faint);
+  margin-bottom: 6px;
+}
+.params-val {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.01em;
+}
+.params-sub {
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  color: var(--fg-faint);
+  font-style: italic;
+  margin-top: 3px;
+}
+@media (max-width: 640px) {
+  .params-grid { grid-template-columns: 1fr; }
+  .params-cell + .params-cell { border-left: none; border-top: 1px solid var(--border-soft); }
+}
+
+/* ─── Sections ─── */
+.section {
+  padding: 64px 0 24px;
+  border-top: 1px solid var(--border-soft);
+  margin-top: 40px;
+}
+.section-header { max-width: 720px; margin: 0 auto 24px; }
+.section-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-faint);
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+.section h2 {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin-bottom: 0;
+}
+.section .deck {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--primary);
+  font-weight: 400;
+}
+.section .prose {
+  margin-top: 18px;
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--fg);
+  opacity: 0.9;
+}
+.section .prose em { color: var(--accent); font-style: italic; }
+@media (max-width: 640px) {
+  .section h2 { font-size: 24px; }
+  .section .deck { font-size: 16px; }
+}
+
+/* ─── Panel ─── */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+.panel-title {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-faint);
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.panel-title .hint {
+  color: var(--primary);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-size: 11px;
+}
+
+/* ─── Preset bar ─── */
+.preset-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+}
+.preset-bar-label { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.preset-bar-title {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.005em;
+}
+.preset-bar-hint {
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  color: var(--fg-faint);
+  font-style: italic;
+}
+.preset-bar-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.preset-btn {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.preset-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.preset-btn.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: rgba(138,159,123,0.45);
+}
+.preset-btn-sm {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+@media (max-width: 540px) {
+  .preset-bar { flex-direction: column; align-items: stretch; }
+  .preset-bar-buttons { justify-content: stretch; }
+  .preset-btn { flex: 1; }
+}
+
+/* ─── Mix buttons (Section 02 portfolio toggle) ─── */
+.mix-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mix-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg-faint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  text-transform: none;
+}
+.mix-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.mix-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(161,143,92,0.45);
+}
+
+/* ─── Sliders ─── */
+.slider-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 18px 28px;
+}
+.slider-grid.two { grid-template-columns: 1fr 1fr; }
+.slider-grid.one { grid-template-columns: 1fr; max-width: 520px; }
+@media (max-width: 720px) {
+  .slider-grid, .slider-grid.two { grid-template-columns: 1fr; }
+}
+.slider-row { }
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+  gap: 12px;
+}
+.slider-label .key {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--fg);
+}
+.slider-label .val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+}
+.slider-help {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg-faint);
+  font-style: italic;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  background: var(--muted);
+  border-radius: 2px;
+  cursor: pointer;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(138,159,123,0.18);
+  border: none;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px rgba(138,159,123,0.28);
+}
+input[type=range]::-moz-range-thumb {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  border: none;
+}
+
+/* ─── Result cards ─── */
+.results-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.results-row.two { grid-template-columns: 1fr 1fr; }
+.results-row.four { grid-template-columns: 1fr 1fr 1fr 1fr; }
+@media (max-width: 720px) { .results-row, .results-row.two, .results-row.four { grid-template-columns: 1fr; } }
+@media (min-width: 721px) and (max-width: 960px) { .results-row.four { grid-template-columns: 1fr 1fr; } }
+
+.rcard {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+}
+.rcard.primary { border-color: rgba(138,159,123,0.35); }
+.rcard.accent  { border-color: rgba(161,143,92,0.35); }
+.rcard.destructive { border-color: rgba(181,118,106,0.35); }
+
+.rcard-label {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-faint);
+  margin-bottom: 8px;
+}
+.rcard.primary .rcard-label { color: var(--primary); }
+.rcard.accent .rcard-label { color: var(--accent); }
+.rcard.destructive .rcard-label { color: var(--destructive); }
+
+.rcard-val {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--fg);
+  letter-spacing: -0.015em;
+}
+.rcard-sub {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  color: var(--fg-muted);
+  margin-top: 5px;
+  font-style: italic;
+  line-height: 1.45;
+}
+.rcard-sub-bold {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--fg);
+  font-weight: 600;
+  font-style: normal;
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+/* ─── Status bar ─── */
+.status-bar {
+  border-radius: var(--radius);
+  padding: 13px 17px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.55;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  border: 1px solid;
+}
+.status-bar::before {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  flex-shrink: 0;
+  margin-top: 1px;
+  letter-spacing: 0.04em;
+}
+.status-bar.primary { background: var(--primary-soft); color: var(--primary); border-color: rgba(138,159,123,0.3); }
+.status-bar.primary::before { content: 'OK'; }
+.status-bar.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(161,143,92,0.3); }
+.status-bar.accent::before { content: '!'; }
+.status-bar.destructive { background: var(--destructive-soft); color: var(--destructive); border-color: rgba(181,118,106,0.3); }
+.status-bar.destructive::before { content: 'X'; }
+
+/* ─── Chart wrap ─── */
+.chart-wrap {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 18px 20px 22px;
+  margin-top: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.chart-title {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-faint);
+  margin-bottom: 12px;
+}
+.chart-canvas-wrap { position: relative; height: 340px; width: 100%; }
+.chart-canvas-wrap > canvas { width: 100% !important; height: 100% !important; }
+
+/* Two-chart split (Section 1) */
+.chart-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.chart-half { min-width: 0; }
+.chart-split .chart-canvas-wrap { height: 280px; }
+@media (max-width: 720px) {
+  .chart-split { grid-template-columns: 1fr; }
+}
+
+/* ─── Bridge between sections ─── */
+.bridge {
+  max-width: 820px;
+  margin: 72px auto 0;
+  padding: 32px 38px;
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-left: 4px solid var(--orange);
+  border-radius: var(--radius);
+}
+.bridge-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--orange);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.bridge-body {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.bridge-body strong { color: var(--orange); font-weight: 600; }
+
+/* ─── Mode toggle ─── */
+.mode-toggle {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  gap: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.mode-toggle button {
+  background: transparent;
+  border: none;
+  color: var(--fg-faint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.mode-toggle button:hover { color: var(--fg); }
+.mode-toggle button.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+body[data-mode="easy"] .advanced-only { display: none !important; }
+body[data-mode="advanced"] .easy-only  { display: none !important; }
+
+/* ─── Easy mode layout ─── */
+.easy-container {
+  max-width: 1160px;
+  margin: 8px auto 0;
+  padding: 0 20px 60px;
+}
+.easy-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin: 12px 0 12px;
+}
+.easy-assumptions-panel {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  margin: 16px 0;
+}
+.easy-assumptions-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.easy-assumptions-heading {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+.easy-assumptions-heading #ea_scenario_name {
+  color: var(--primary);
+  font-weight: 600;
+}
+.easy-assumptions-tabs {
+  display: flex;
+  gap: 4px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  padding: 3px;
+  background: var(--bg-elev);
+}
+.ea-tab {
+  padding: 5px 12px;
+  background: transparent;
+  color: var(--fg-muted);
+  border: none;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.ea-tab:hover { color: var(--fg); }
+.ea-tab.active {
+  background: var(--primary);
+  color: var(--bg);
+  font-weight: 500;
+}
+.easy-assumptions-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.easy-assumption {
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.easy-assumption-k { color: var(--fg-faint); }
+.easy-assumption-v { color: var(--fg); font-weight: 500; margin-left: 2px; }
+.easy-assumptions-note {
+  margin-top: 10px;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--fg-faint);
+  font-style: italic;
+}
+.easy-assumptions-note a {
+  color: var(--fg-muted);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--fg-faint);
+  font-style: normal;
+}
+.easy-assumptions-note a:hover { color: var(--fg); border-bottom-color: var(--fg); }
+.easy-slider-card {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+}
+.easy-slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  min-height: 38px;
+  gap: 8px;
+}
+.easy-slider-name {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--fg);
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.easy-slider-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.easy-slider-card input[type=range] {
+  width: 100%;
+}
+.easy-slider-help {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--fg-muted);
+  font-style: italic;
+}
+.easy-slider-help a {
+  color: var(--fg-muted);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--fg-faint);
+  font-style: normal;
+}
+.easy-slider-help a:hover {
+  color: var(--fg);
+  border-bottom-color: var(--fg);
+}
+.easy-milestones-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0 16px;
+}
+.easy-milestone {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  border-top: 3px solid var(--primary);
+  display: flex;
+  flex-direction: column;
+}
+.easy-milestone-detail {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-soft);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--fg);
+}
+.easy-milestone-detail strong { color: var(--fg); font-weight: 600; }
+.easy-milestone-alert {
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: rgba(138,159,123,0.12);
+  border: 1px solid rgba(138,159,123,0.35);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--primary);
+  letter-spacing: 0.02em;
+}
+.easy-milestone-refs {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-soft);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--fg-faint);
+}
+.easy-milestone-refs a {
+  color: var(--fg-muted);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--fg-faint);
+}
+.easy-milestone-refs a:hover {
+  color: var(--fg);
+  border-bottom-color: var(--fg);
+}
+.easy-milestone.accent {
+  border-top-color: var(--accent);
+}
+.easy-milestone-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  margin-bottom: 6px;
+}
+.easy-milestone-value {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1.05;
+}
+.easy-milestone.accent .easy-milestone-value {
+  color: var(--accent);
+}
+.easy-milestone-sub {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--fg-muted);
+  font-style: italic;
+}
+.easy-milestone-sub-large {
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--fg);
+}
+.easy-chart-wrap {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 0 0 16px;
+}
+.easy-outcome-card {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  border-top: 3px solid var(--primary);
+  padding: 16px 22px;
+  margin: 16px 0;
+}
+.easy-outcome-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  margin-bottom: 8px;
+}
+.easy-outcome-eyebrow #outcome_year { color: var(--primary); font-weight: 500; }
+.easy-outcome-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.easy-outcome-value {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1.1;
+}
+.easy-outcome-vs {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--fg-muted);
+  font-style: italic;
+}
+.easy-outcome-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-soft);
+}
+.easy-outcome-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--fg-muted);
+}
+.easy-outcome-pathway {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  min-width: 90px;
+}
+.easy-outcome-detail {
+  color: var(--fg);
+}
+.easy-outcome-detail span[id] {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--primary);
+}
+.easy-outcome-row:nth-child(2) .easy-outcome-detail span[id] {
+  color: var(--accent);
+}
+.easy-outcome-note {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-soft);
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--fg-faint);
+}
+.easy-caveat {
+  background: rgba(200,149,99,0.08);
+  border: 1px solid rgba(200,149,99,0.35);
+  border-left: 4px solid var(--orange);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  margin: -4px 0 24px;
+}
+.easy-caveat-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.easy-caveat-body {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.easy-caveat-body strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+.easy-caveat-body a {
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--fg-faint);
+}
+.easy-caveat-body a:hover {
+  border-bottom-color: var(--fg);
+}
+@media (max-width: 640px) {
+  .easy-outcome-row { flex-direction: column; gap: 2px; }
+  .easy-outcome-pathway { min-width: 0; }
+}
+.easy-chart-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.easy-info-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--border-soft);
+  color: var(--fg);
+  font-family: var(--font-serif);
+  font-size: 10px;
+  font-style: italic;
+  font-weight: 600;
+  cursor: help;
+  text-transform: none;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+.easy-info-badge:hover, .easy-info-badge:focus { background: var(--fg-faint); outline: none; }
+.easy-info-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  max-width: 90vw;
+  padding: 14px 16px;
+  background: var(--tooltip-bg, #24221f);
+  border: 1px solid var(--fg-faint);
+  border-radius: 6px;
+  color: var(--fg);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: 0;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  text-align: left;
+}
+.easy-info-tip em {
+  font-style: italic;
+  color: var(--primary);
+  font-weight: 500;
+}
+.easy-info-badge:hover .easy-info-tip, .easy-info-badge:focus .easy-info-tip {
+  opacity: 1;
+}
+.easy-chart-canvas {
+  position: relative;
+  height: 310px;
+}
+.easy-explainer {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+  margin-top: 32px;
+}
+.easy-explainer-block {
+  padding: 20px 0;
+  border-top: 1px solid var(--border-soft);
+}
+.easy-explainer-q {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 10px;
+}
+.easy-explainer-a {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+.easy-signoff {
+  max-width: 900px;
+  margin: 60px auto 24px;
+  padding: 40px 20px 32px;
+  border-top: 1px solid var(--border-soft);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 1.35;
+  color: var(--fg-muted);
+  font-style: italic;
+}
+.easy-signoff strong { color: var(--fg); font-weight: 600; font-style: normal; }
+.easy-signoff a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--fg-faint); }
+.easy-signoff a:hover { border-bottom-color: var(--fg); }
+.easy-signoff a strong { color: var(--primary); }
+.easy-advanced-cta {
+  text-align: center;
+  margin-top: 0;
+  padding-top: 8px;
+  padding-bottom: 40px;
+}
+.easy-advanced-cta a {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--primary);
+  padding-bottom: 2px;
+  cursor: pointer;
+}
+.easy-advanced-cta a:hover { color: var(--fg); border-bottom-color: var(--fg); }
+
+@media (max-width: 1024px) {
+  .easy-milestones-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  .easy-controls { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .easy-milestones-row { grid-template-columns: 1fr; }
+  .easy-explainer { grid-template-columns: 1fr; }
+}
+
+/* ─── Draggable DACCS curve ─── */
+.daccs-canvas-wrap {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 18px 20px 14px;
+  margin-bottom: 18px;
+  user-select: none;
+}
+.daccs-canvas-wrap svg {
+  display: block;
+  width: 100%;
+  height: 260px;
+  touch-action: none;
+}
+.daccs-handle {
+  fill: var(--accent);
+  stroke: #2a2521;
+  stroke-width: 2;
+  cursor: ns-resize;
+  transition: r 0.12s;
+}
+.daccs-handle:hover, .daccs-handle.active { fill: var(--fg); }
+.daccs-curve {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.daccs-axis-label {
+  fill: var(--fg-faint);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.daccs-grid { stroke: rgba(237,228,212,0.06); stroke-width: 1; }
+.daccs-tooltip {
+  fill: var(--card);
+  stroke: var(--border);
+}
+.daccs-tooltip-text {
+  fill: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.daccs-readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.daccs-readout-reset {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.daccs-readout-reset:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ─── Locked-from-above panel ─── */
+.locked-panel {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-soft);
+  border-left: 2px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  margin-bottom: 18px;
+}
+.locked-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: baseline;
+}
+.locked-item { display: flex; flex-direction: column; gap: 2px; }
+.locked-label {
+  font-family: var(--font-serif);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-faint);
+}
+.locked-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--primary);
+}
+
+/* ─── Closing ─── */
+.closing {
+  padding: 80px 0 40px;
+  border-top: 1px solid var(--border-soft);
+  margin-top: 60px;
+}
+.closing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 36px;
+}
+.why-card {
+  padding: 24px 22px;
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.why-num {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+.why-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.why-body {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  color: var(--fg-muted);
+  line-height: 1.55;
+}
+@media (max-width: 720px) { .closing-grid { grid-template-columns: 1fr; } }
+
+.pullquote {
+  max-width: 720px;
+  margin: 48px auto 0;
+  padding: 28px 0 28px 28px;
+  border-left: 2px solid var(--accent);
+}
+.pullquote-body {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.32;
+  font-weight: 400;
+  color: var(--fg);
+  font-style: italic;
+}
+.pullquote-body strong {
+  font-weight: 600;
+  font-style: normal;
+  color: var(--accent);
+}
+
+.signoff {
+  max-width: 900px;
+  margin: 80px auto;
+  padding: 40px 0;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--fg-muted);
+  font-style: italic;
+}
+.signoff strong { color: var(--fg); font-weight: 600; font-style: normal; }
+.signoff a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--fg-faint); }
+.signoff a:hover { border-bottom-color: var(--fg); }
+.signoff a strong { color: var(--primary); }
+</style>
+</head>
+<body data-mode="easy">
+
+<div class="mode-toggle">
+  <button id="mode-easy-btn" class="active" onclick="setMode('easy')">Easy</button>
+  <button id="mode-adv-btn" onclick="setMode('advanced')">Advanced</button>
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">P</span>
+      <span>Permanence Trust</span>
+    </div>
+    <nav class="topnav advanced-only">
+      <a href="#section-1">① The compounding reserve</a>
+      <a href="#section-2">② Why you need credits too</a>
+      <a href="#section-3">③ Capital ↔ reserve</a>
+      <a href="#closing">Why it works</a>
+    </nav>
+  </div>
+</div>
+
+<div class="banner">
+  <strong>Preliminary model.</strong> Figures below illustrate a live proposal being developed with AFF, Kita and CRS. Parameters and assumptions will continue to evolve.
+</div>
+
+<div class="shell">
+
+  <!-- ══════════════════════════════════════════════
+       HERO
+  ══════════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="narrow">
+      <span class="eyebrow">Interactive explainer</span>
+      <h1>What does it cost<br>to <em style="font-style:italic;font-family:var(--font-serif);font-weight:400;color:var(--accent);">guarantee</em> permanence?</h1>
+      <p class="lede">A warranty fee, set against reversal risk, and invested to protect a carbon claim over the timescales that matter.</p>
+      <p class="lede" style="font-size:17px;color:var(--fg-muted);margin-top:10px;">The fee is invested both in credits with diversified risk profiles and into financial markets — covering near-term losses today and compounding into a nest egg for the future.</p>
+
+      <div class="callout">
+        <div class="callout-title">The worked example</div>
+        <div class="callout-body">
+          A conventional carbon credit portfolio consisting of forest credits, backed by a 15% buffer pool exposed to the same risks as the credits it is meant to protect. The question this tool answers: <strong>what fee, invested how, can replace that set buffer while covering the same — or more — of the underlying risk?</strong>
+        </div>
+      </div>
+
+      <div class="params-grid">
+        <div class="params-cell">
+          <div class="params-label">Portfolio size</div>
+          <div class="params-val">58,000,000 tCO₂</div>
+          <div class="params-sub">roughly the Verra buffer pool</div>
+        </div>
+        <div class="params-cell">
+          <div class="params-label">Credit price</div>
+          <div class="params-val">$25 / tonne</div>
+          <div class="params-sub">working figure, high-quality forestry</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       EASY MODE
+  ══════════════════════════════════════════════ -->
+  <div class="easy-container easy-only">
+
+    <div class="easy-caveat">
+      <div class="easy-caveat-eyebrow">A note on calibration</div>
+      <div class="easy-caveat-body">
+        These warranty prices are <strong>rough illustrations</strong>. The "15% typical buffer" benchmark on this page follows Verra's convention — actual reversal-risk coverage depends on the underlying <a href="https://www.researchsquare.com/article/rs-7714530/v2" target="_blank" rel="noopener">Carbon at Risk</a>. As CaR is properly calibrated for a given portfolio, warranty fees may need to scale higher or lower. A recent paper by <a href="https://pubmed.ncbi.nlm.nih.gov/42162435/" target="_blank" rel="noopener">Wu et al. (2026)</a> found current buffer pools to be undercapitalised by an average factor of <strong>6.3×</strong>, suggesting warranty fees could plausibly rise by a similar factor (e.g., Central $6.25 → roughly $40/tCO₂) once properly calibrated.
+      </div>
+    </div>
+
+    <div class="easy-controls">
+      <div class="easy-slider-card">
+        <div class="easy-slider-label">
+          <span class="easy-slider-name">Average Warranty fee</span>
+          <span class="easy-slider-value" id="easy_fee_v">$6.25 / tCO₂</span>
+        </div>
+        <input type="range" id="easy_fee" min="0" max="12.5" value="6.25" step="0.25" oninput="easyFeeUpd()">
+        <div class="easy-slider-help">Will be set by the <a href="https://www.researchsquare.com/article/rs-7714530/v2" target="_blank" rel="noopener">Carbon at Risk</a> of each project. Current prices assume reversal risk is adequately covered by a 15% buffer; fees will need to be higher if reversal risk found to be higher.</div>
+      </div>
+      <div class="easy-slider-card">
+        <div class="easy-slider-label">
+          <span class="easy-slider-name">Investment into Forest vs Geological Storage <span class="easy-info-badge" tabindex="0">i<span class="easy-info-tip">More toward <em>Geological</em>: slower to reach buffer coverage, but the fund covers full portfolio replacement a year or two earlier because geological storage is already building up in the credit reserve. More toward <em>Forest</em>: hit buffer coverage sooner — the atmosphere is protected against short-term reversals without waiting to procure replacement credits — but portfolio replacement takes longer since no geological is built up in advance.</span></span></span>
+          <span class="easy-slider-value" id="easy_forest_v">70% Forest</span>
+        </div>
+        <input type="range" id="easy_forest" min="0" max="100" value="70" step="1" oninput="easyForestUpd()">
+        <div class="easy-slider-help">Trade-off between bigger contracted volumes and physical permanence today.</div>
+      </div>
+      <div class="easy-slider-card">
+        <div class="easy-slider-label">
+          <span class="easy-slider-name">Annual deployment <span class="easy-info-badge" tabindex="0">i<span class="easy-info-tip"><em>Lower</em> deployment: full portfolio replacement possible sooner, but the credit reserve stays smaller — less insurance against reversals in the meantime. <em>Higher</em> deployment: full replacement takes longer, but the credit reserve grows faster and more effective carbon is delivered by fund end.</span></span></span>
+          <span class="easy-slider-value" id="easy_redep_v">1.0%</span>
+        </div>
+        <input type="range" id="easy_redep" min="0" max="5" value="1" step="0.1" oninput="easyRedepUpd()">
+        <div class="easy-slider-help">Share of the fund spent each year on new credits. Too little sits idle; too much starves the fund of growth to buy more removals later.</div>
+      </div>
+    </div>
+
+    <div class="easy-milestones-row">
+      <div class="easy-milestone accent">
+        <div class="easy-milestone-label">Credits by Year 10</div>
+        <div class="easy-milestone-value" id="easy_credits_by10">—</div>
+        <div class="easy-milestone-sub" id="easy_credits_by10_sub">— of typical buffer</div>
+        <div class="easy-milestone-detail" id="easy_credits_by10_detail">—</div>
+      </div>
+      <div class="easy-milestone accent">
+        <div class="easy-milestone-label">Credits by Year 40</div>
+        <div class="easy-milestone-value" id="easy_credits_by40">—</div>
+        <div class="easy-milestone-sub" id="easy_credits_by40_sub">— of typical buffer</div>
+        <div class="easy-milestone-detail" id="easy_credits_by40_detail">—</div>
+        <div class="easy-milestone-alert" id="easy_credits_by40_alert" style="display: none;">✓ Buffer coverage reached during typical crediting period</div>
+      </div>
+      <div class="easy-milestone">
+        <div class="easy-milestone-label">Fund covers replacement of full portfolio with geological storage by</div>
+        <div class="easy-milestone-value" id="easy_year_full">—</div>
+        <div class="easy-milestone-sub-large">the year contracted durability becomes possible</div>
+        <div class="easy-milestone-refs">
+          See <a href="https://rmi.org/resources/contracted-durability-a-framework-for-performance-based-carbon-removal/" target="_blank" rel="noopener">Contracted Durability (Healy et al., 2026)</a> ·
+          <a href="https://nature4climate.org/wp-content/uploads/2026/06/Buffer-Pools-Beyond.pdf" target="_blank" rel="noopener">Buffer Pools & Beyond (Gupton et al., 2026)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="easy-chart-wrap">
+      <div class="easy-chart-title">
+        Fund vs. cost of coverage over time
+        <span class="easy-info-badge" tabindex="0">i<span class="easy-info-tip">The <em>Cost of full portfolio replacement (geological)</em> line falls over time because geological storage prices are assumed to decrease with learning-by-doing and scale. In Advanced mode you can set your own cost trajectory.</span></span>
+      </div>
+      <div class="easy-chart-canvas"><canvas id="chart_easy"></canvas></div>
+    </div>
+
+    <div class="easy-assumptions-panel">
+      <div class="easy-assumptions-header">
+        <div class="easy-assumptions-heading">Modelling done under <span id="ea_scenario_name">central</span> assumptions</div>
+        <div class="easy-assumptions-tabs">
+          <button class="ea-tab" data-scenario="conservative" onclick="setEasyScenario('conservative')">Pessimistic</button>
+          <button class="ea-tab active" data-scenario="middle" onclick="setEasyScenario('middle')">Central</button>
+          <button class="ea-tab" data-scenario="aggressive" onclick="setEasyScenario('aggressive')">Optimistic</button>
+        </div>
+      </div>
+      <div class="easy-assumptions-values">
+        <span class="easy-assumption"><span class="easy-assumption-k">Return on fund</span> <span class="easy-assumption-v" id="ea_ret">6% per year</span></span>
+        <span class="easy-assumption"><span class="easy-assumption-k">Credit allocation today</span> <span class="easy-assumption-v" id="ea_alloc">50% of fee</span></span>
+        <span class="easy-assumption"><span class="easy-assumption-k">Geological storage price</span> <span class="easy-assumption-v" id="ea_geo">$1250 → $300 over 100 years</span></span>
+        <span class="easy-assumption"><span class="easy-assumption-k">Forestry price</span> <span class="easy-assumption-v" id="ea_forest">$25 → $181 over 100 years</span></span>
+      </div>
+      <div class="easy-assumptions-note">Toggle any of these assumptions individually — including the geological price trajectory and the credit allocation split — in <a href="#" onclick="setMode('advanced'); return false;">Advanced mode</a>.</div>
+    </div>
+
+    <div class="easy-outcome-card">
+      <div class="easy-outcome-eyebrow">Cumulative carbon removals delivered by fund end (<span id="outcome_year">—</span>)</div>
+      <div class="easy-outcome-hero">
+        <div class="easy-outcome-value" id="outcome_effective">—</div>
+        <div class="easy-outcome-vs" id="outcome_vs">— of the 58M tCO₂ initially contracted</div>
+      </div>
+      <div class="easy-outcome-breakdown">
+        <div class="easy-outcome-row">
+          <span class="easy-outcome-pathway">Forestry</span>
+          <span class="easy-outcome-detail">
+            <span id="outcome_forest_nominal">—</span> nominal ·
+            CaR ±<span id="outcome_forest_car">60</span>% (Lee et al., 2026) →
+            <span id="outcome_forest_effective">—</span> effective
+          </span>
+        </div>
+        <div class="easy-outcome-row">
+          <span class="easy-outcome-pathway">Geological</span>
+          <span class="easy-outcome-detail">
+            <span id="outcome_geo_nominal">—</span> nominal ·
+            CaR ±<span id="outcome_geo_car">1</span>% (Lee et al., 2026) →
+            <span id="outcome_geo_effective">—</span> effective
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="easy-signoff">
+      The <a href="https://cms.forestfoundation.org/assets/0d370ff4-95a7-4f83-9534-6b57987ce161" target="_blank" rel="noopener"><strong>Permanence Trust</strong></a> — being developed with <a href="https://www.forestfoundation.org/" target="_blank" rel="noopener"><strong>AFF</strong></a>, <a href="https://www.kita.earth/" target="_blank" rel="noopener"><strong>Kita</strong></a> and <a href="https://www.climateresilientsolutions.com/" target="_blank" rel="noopener"><strong>CRS</strong></a>.
+    </div>
+
+    <div class="easy-advanced-cta">
+      <a onclick="setMode('advanced')">Open the full model →</a>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 1
+  ══════════════════════════════════════════════ -->
+  <section class="section advanced-only" id="section-1">
+    <div class="section-header narrow">
+      <div class="section-num">Section 01 / The compounding reserve</div>
+      <h2>A small fee, given time.</h2>
+    </div>
+
+    <div class="preset-bar">
+      <div class="preset-bar-label">
+        <span class="preset-bar-title">Apply scenario</span>
+        <span class="preset-bar-hint">Sets every dial across all three sections</span>
+      </div>
+      <div class="preset-bar-buttons">
+        <button class="preset-btn" data-preset="conservative" onclick="applyPreset('conservative')">Pessimistic</button>
+        <button class="preset-btn active" data-preset="middle" onclick="applyPreset('middle')">Central</button>
+        <button class="preset-btn" data-preset="aggressive" onclick="applyPreset('aggressive')">Optimistic</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>Dials</span>
+        <span class="hint">Drag to model your own scenario</span>
+      </div>
+      <div class="slider-grid">
+        <div class="slider-row">
+          <div class="slider-label">
+            <span class="key">Average warranty fee</span>
+            <span class="val" id="s1_fee_v">$6.25 / tCO₂</span>
+          </div>
+          <input type="range" id="s1_fee" min="0" max="12.5" value="6.25" step="0.25" oninput="clearPresetActive(); updS1()">
+          <div class="slider-help">Per tCO₂ warranty fee. Set by Carbon at Risk, not project economics.</div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span class="key">Annual return on fund</span>
+            <span class="val" id="s1_ret_v">6.0%</span>
+          </div>
+          <input type="range" id="s1_ret" min="4" max="10" value="6" step="0.25" oninput="clearPresetActive(); updS1()">
+          <div class="slider-help">Realistic ESG fund range, 4–10% nominal.</div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span class="key">Credit price inflation</span>
+            <span class="val" id="s1_infl_v">2.0% p.a.</span>
+          </div>
+          <input type="range" id="s1_infl" min="0" max="4" value="2" step="0.25" oninput="clearPresetActive(); updS1()">
+          <div class="slider-help">Forestry credits appreciate as supply tightens. Liability grows in step.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-row">
+      <div class="rcard accent">
+        <div class="rcard-label">Premium collected up front</div>
+        <div class="rcard-val" id="s1_premium">—</div>
+        <div class="rcard-sub" id="s1_premium_sub">— at chosen fee</div>
+      </div>
+      <div class="rcard primary">
+        <div class="rcard-label">Fund covers 15% buffer at</div>
+        <div class="rcard-val" id="s1_year_buf">—</div>
+        <div class="rcard-sub" id="s1_year_buf_sub">— vs $217M (today) growing at inflation</div>
+      </div>
+      <div class="rcard primary">
+        <div class="rcard-label">Fund covers full portfolio at</div>
+        <div class="rcard-val" id="s1_year_full">—</div>
+        <div class="rcard-sub" id="s1_year_full_sub">— vs $1.45bn (today) growing at inflation</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-split">
+        <div class="chart-half">
+          <div class="chart-title">Early years — where the lines cross</div>
+          <div class="chart-canvas-wrap"><canvas id="chart_s1_zoom"></canvas></div>
+        </div>
+        <div class="chart-half">
+          <div class="chart-title">Full 100-year view — the fund keeps compounding</div>
+          <div class="chart-canvas-wrap"><canvas id="chart_s1"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s1_status" class="status-bar primary">—</div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 2
+  ══════════════════════════════════════════════ -->
+  <section class="section advanced-only" id="section-2">
+    <div class="section-header narrow">
+      <div class="section-num">Section 02 / Why you need credits too</div>
+      <h2>An uncorrelated buffer pool.</h2>
+      <p class="deck">Geological storage prices are assumed to fall over time — learning-by-doing, scale effects, and technology maturation. Drag the curve below to set your own trajectory.</p>
+    </div>
+
+    <div class="locked-panel">
+      <div class="locked-row">
+        <div class="locked-item">
+          <div class="locked-label">Premium</div>
+          <div class="locked-val" id="s2_lock_prem">—</div>
+        </div>
+        <div class="locked-item">
+          <div class="locked-label">Warranty fee</div>
+          <div class="locked-val" id="s2_lock_fee">—</div>
+        </div>
+        <div class="locked-item">
+          <div class="locked-label">Annual return</div>
+          <div class="locked-val" id="s2_lock_ret">—</div>
+        </div>
+        <div class="locked-item">
+          <div class="locked-label">Credit inflation</div>
+          <div class="locked-val" id="s2_lock_infl">—</div>
+        </div>
+        <div class="locked-item" style="margin-left:auto;">
+          <div class="locked-label">Scenario</div>
+          <div class="preset-bar-buttons" style="margin-top:3px;">
+            <button class="preset-btn preset-btn-sm" data-preset="conservative" onclick="applyPreset('conservative')">Pessimistic</button>
+            <button class="preset-btn preset-btn-sm active" data-preset="middle" onclick="applyPreset('middle')">Central</button>
+            <button class="preset-btn preset-btn-sm" data-preset="aggressive" onclick="applyPreset('aggressive')">Optimistic</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span id="daccs_panel_title">Geological storage price trajectory</span>
+        <span class="hint">Drag the dots to set your view</span>
+      </div>
+      <div class="daccs-canvas-wrap">
+        <svg id="daccs_svg" viewBox="0 0 700 260" preserveAspectRatio="none">
+          <!-- grid + axes drawn dynamically -->
+        </svg>
+        <div class="daccs-readout">
+          <span id="daccs_readout_text">—</span>
+          <button class="daccs-readout-reset" onclick="resetDaccs()">Reset to default</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>Split the credits</span>
+      </div>
+      <div class="slider-grid two">
+        <div class="slider-row">
+          <div class="slider-label">
+            <span class="key">Share of fee spent on credits today</span>
+            <span class="val" id="s2_alloc_v">50%</span>
+          </div>
+          <input type="range" id="s2_alloc" min="0" max="100" value="50" step="1" oninput="clearPresetActive(); updS2()">
+          <div class="slider-help">The rest compounds in the fund.</div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label">
+            <span class="key">Forestry share of that spend</span>
+            <span class="val" id="s2_forest_v">70%</span>
+          </div>
+          <input type="range" id="s2_forest" min="0" max="100" value="70" step="1" oninput="clearPresetActive(); updS2()">
+          <div class="slider-help">Cheap today but exposed to the same reversal risks as the pool. Higher = more climate action now, less future protection.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-row">
+      <div class="rcard accent">
+        <div class="rcard-label">Credits bought today</div>
+        <div class="rcard-val" id="s2_today_tonnes">—</div>
+        <div class="rcard-sub" id="s2_today_sub"></div>
+      </div>
+      <div class="rcard accent">
+        <div class="rcard-label">Share of buffer covered</div>
+        <div class="rcard-val" id="s2_buf_pct">—</div>
+        <div class="rcard-sub rcard-sub-bold" id="s2_buf_pct_sub">— of 2024 global geological storage contracted</div>
+      </div>
+      <div class="rcard primary">
+        <div class="rcard-label">Contracted durability achieved at</div>
+        <div class="rcard-val" id="s2_year_full">—</div>
+        <div class="rcard-sub" id="s2_year_full_sub">vs Section 01 alone: —</div>
+      </div>
+    </div>
+
+    <div id="s2_status" class="status-bar primary">—</div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 3
+  ══════════════════════════════════════════════ -->
+  <section class="section advanced-only" id="section-3">
+    <div class="section-header narrow">
+      <div class="section-num">Section 03 / Capital ↔ reserve</div>
+      <h2>The deployment rate.</h2>
+    </div>
+
+    <div class="locked-panel">
+      <div class="locked-row">
+        <div class="locked-item">
+          <div class="locked-label">Premium</div>
+          <div class="locked-val" id="s3_lock_prem">—</div>
+        </div>
+        <div class="locked-item">
+          <div class="locked-label">Allocation today</div>
+          <div class="locked-val" id="s3_lock_alloc">—</div>
+        </div>
+        <div class="locked-item">
+          <div class="locked-label">Annual return</div>
+          <div class="locked-val" id="s3_lock_ret">—</div>
+        </div>
+        <div class="locked-item">
+          <div class="locked-label">Credit inflation</div>
+          <div class="locked-val" id="s3_lock_infl">—</div>
+        </div>
+        <div class="locked-item" style="margin-left:auto;">
+          <div class="locked-label">Scenario</div>
+          <div class="preset-bar-buttons" style="margin-top:3px;">
+            <button class="preset-btn preset-btn-sm" data-preset="conservative" onclick="applyPreset('conservative')">Pessimistic</button>
+            <button class="preset-btn preset-btn-sm active" data-preset="middle" onclick="applyPreset('middle')">Central</button>
+            <button class="preset-btn preset-btn-sm" data-preset="aggressive" onclick="applyPreset('aggressive')">Optimistic</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>Annual deployment rate</span>
+      </div>
+      <div class="slider-grid one">
+        <div class="slider-row">
+          <div class="slider-label">
+            <span class="key">% of reserve deployed each year</span>
+            <span class="val" id="s3_redep_v">1.0%</span>
+          </div>
+          <input type="range" id="s3_redep" min="0" max="5" value="1" step="0.1" oninput="clearPresetActive(); updS3()">
+          <div class="slider-help">Each year: reserve earns return, then a slice is taken out to buy credits at that year's price.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-row">
+      <div class="rcard accent">
+        <div class="rcard-label">Credits cover buffer at</div>
+        <div class="rcard-val" id="s3_built_buf">—</div>
+        <div class="rcard-sub" id="s3_built_buf_sub">cumulative physical retirement hits 8.7M tCO₂</div>
+      </div>
+      <div class="rcard accent">
+        <div class="rcard-label">Credits cover full portfolio at</div>
+        <div class="rcard-val" id="s3_built_full">—</div>
+        <div class="rcard-sub" id="s3_built_full_sub">cumulative physical retirement hits 58M tCO₂</div>
+      </div>
+      <div class="rcard primary">
+        <div class="rcard-label">The contracted durability point</div>
+        <div class="rcard-val" id="s3_cross_year">—</div>
+        <div class="rcard-sub" id="s3_cross_sub">fund + geological credits held can fully replace the portfolio in durable storage</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">Tonnes built up vs reserve-swap potential, over 100 years</div>
+      <div class="chart-canvas-wrap"><canvas id="chart_s3"></canvas></div>
+    </div>
+
+    <div id="s3_status" class="status-bar primary">—</div>
+  </section>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCRIPT
+══════════════════════════════════════════════ -->
+<script>
+// ─── Project constants ───
+const V_TOTAL  = 58_000_000;    // full liability in tonnes
+const V_BUFFER =  8_700_000;    // 15% buffer-equivalent in tonnes
+const P0       = 25;            // credit price ($/tCO₂)
+const VAL_FULL = V_TOTAL  * P0; // $1.45bn
+const VAL_BUF  = V_BUFFER * P0; // $217.5M
+
+// ─── State ───
+// ─── Pathway price trajectories per scenario ───
+// Each pathway has 5 anchor points (years 0, 25, 50, 75, 100). Together with the mix weights below,
+// these produce the blended curve shown in Section 02.
+const PATHWAY_TRAJECTORIES = {
+  conservative: {
+    forestry: [25, 59, 140, 330, 780],  // 25 × 1.035^t
+    biochar:  [180, 180, 180, 180, 180],
+    erw:      [300, 270, 240, 215, 200],
+    daccs:    [1500, 1500, 1000, 700, 700]
+  },
+  middle: {
+    forestry: [25, 41, 67, 110, 181],   // 25 × 1.02^t
+    biochar:  [165, 160, 155, 150, 150],
+    erw:      [250, 200, 160, 140, 130],
+    daccs:    [1250, 750, 500, 500, 300]
+  },
+  aggressive: {
+    forestry: [25, 32, 41, 53, 68],     // 25 × 1.01^t
+    biochar:  [145, 130, 115, 105, 100],
+    erw:      [180, 130, 95, 85, 80],
+    daccs:    [800, 200, 100, 100, 100]
+  }
+};
+
+// ─── Portfolio mixes ───
+const MIX_WEIGHTS = {
+  'daccs-only':         { forestry: 0,    biochar: 0,    erw: 0,    daccs: 1.0, label: 'Geological storage only' },
+  'balanced-durable':   { forestry: 0.10, biochar: 0.30, erw: 0.30, daccs: 0.30, label: 'Balanced durable' },
+  'cheap-supply-heavy': { forestry: 0.40, biochar: 0.40, erw: 0.10, daccs: 0.10, label: 'Cheap-supply-heavy' }
+};
+
+function computeBlendedTrajectory(scenario, mix) {
+  const traj = PATHWAY_TRAJECTORIES[scenario];
+  const w = MIX_WEIGHTS[mix];
+  if (!traj || !w) return null;
+  return [0,1,2,3,4].map(i =>
+    w.forestry * traj.forestry[i] +
+    w.biochar  * traj.biochar[i] +
+    w.erw      * traj.erw[i] +
+    w.daccs    * traj.daccs[i]
+  );
+}
+
+let currentScenario = 'middle';
+let currentMix = 'daccs-only';
+
+// ─── Scenario presets ───
+// Each preset sets every dial: warranty fee, return, inflation, DACCS price trajectory,
+// today's allocation to engineered credits, and annual redeployment rate.
+const PRESETS = {
+  conservative: {
+    fee: 50, ret: 4.5, infl: 3.5,
+    daccs: [1500, 1500, 1000, 700, 700],
+    alloc: 50, forest: 50, redep: 0.5,
+    // CaR (Lee et al., 2026): Pessimistic uses California single-project (>70%) forestry
+    // and poorly-regulated onshore geological (17%)
+    carF: 0.70, carG: 0.17
+  },
+  middle: {
+    fee: 25, ret: 6, infl: 2,
+    daccs: [1250, 750, 500, 500, 300],
+    alloc: 50, forest: 70, redep: 1.0,
+    // CaR: paper's Section 4 illustrative portfolio calibration
+    // (pF = 0.4 → 60% forestry, pD = 0.99 → 1% geological, 200-year horizon)
+    carF: 0.60, carG: 0.01
+  },
+  aggressive: {
+    fee: 15, ret: 8, infl: 1,
+    daccs: [800, 200, 100, 100, 100],
+    alloc: 50, forest: 70, redep: 1.5,
+    // CaR: well-diversified portfolio at 100-project level (~57.6% empirical corr),
+    // rounded to 50% as an approximation of further cross-region diversification;
+    // geological uses well-regulated offshore floor (0.15%)
+    carF: 0.50, carG: 0.0015
+  }
+};
+
+// ═══════════════════════════════════════════════
+// EASY / ADVANCED MODE
+// ═══════════════════════════════════════════════
+function setMode(mode) {
+  const previous = document.body.dataset.mode;
+  document.body.dataset.mode = mode;
+  const easyBtn = g('mode-easy-btn'), advBtn = g('mode-adv-btn');
+  if (easyBtn) easyBtn.classList.toggle('active', mode === 'easy');
+  if (advBtn)  advBtn.classList.toggle('active', mode === 'advanced');
+  if (mode === 'easy' && previous === 'advanced') {
+    syncEasyFromAdvanced();
+    scrollTo({top: 0, behavior: 'smooth'});
+  }
+  // Force a re-render so charts sized while hidden pick up correct dimensions
+  setTimeout(() => { updS1(); }, 30);
+}
+
+// Easy sliders write into the Advanced state and trigger the same cascade
+function easyFeeUpd() {
+  // Both Easy and Advanced fee sliders now store $/tCO₂ directly
+  const dollarVal = +g('easy_fee').value;
+  g('easy_fee_v').textContent = '$' + dollarVal.toFixed(2) + ' / tCO₂';
+  g('s1_fee').value = dollarVal;
+  g('s1_fee_v').textContent = '$' + dollarVal.toFixed(2) + ' / tCO₂';
+  clearPresetActive();
+  updS1();
+}
+function easyForestUpd() {
+  const val = g('easy_forest').value;
+  g('easy_forest_v').textContent = val + '% Forest';
+  g('s2_forest').value = val;
+  g('s2_forest_v').textContent = val + '%';
+  clearPresetActive();
+  updS1();  // full cascade — updS1 → updS2 → updS3
+}
+function easyRedepUpd() {
+  const val = g('easy_redep').value;
+  g('easy_redep_v').textContent = (+val).toFixed(1) + '%';
+  g('s3_redep').value = val;
+  g('s3_redep_v').textContent = (+val).toFixed(2) + '% per year';
+  clearPresetActive();
+  updS1();
+}
+
+// When mode flips, sync easy sliders from advanced state
+function syncEasyFromAdvanced() {
+  const feeV = +g('s1_fee').value;        // $/tCO₂ (same unit as easy_fee now)
+  const forV = g('s2_forest').value;
+  const redV = g('s3_redep').value;
+  if (g('easy_fee'))    { g('easy_fee').value = feeV; g('easy_fee_v').textContent = '$' + feeV.toFixed(2) + ' / tCO₂'; }
+  if (g('easy_forest')) { g('easy_forest').value = forV; g('easy_forest_v').textContent = forV + '% Forest'; }
+  if (g('easy_redep'))  { g('easy_redep').value = redV; g('easy_redep_v').textContent = (+redV).toFixed(1) + '%'; }
+}
+
+let chartEasy = null;
+
+function applyPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  currentScenario = name;
+  // Set sliders (fee: convert PRESETS % → $ for the slider)
+  g('s1_fee').value    = p.fee / 4;
+  g('s1_ret').value    = p.ret;
+  g('s1_infl').value   = p.infl;
+  g('s2_alloc').value  = p.alloc;
+  g('s2_forest').value = p.forest;
+  g('s3_redep').value  = p.redep;
+  // Set the DACCS (geological storage) curve to the scenario's default
+  daccsPrices = [...p.daccs];
+  if (typeof updateDaccsVisuals === 'function') updateDaccsVisuals();
+  // Mark active scenario buttons across all sections
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.preset === name);
+  });
+  // Sync easy sliders + assumption display to match the preset
+  syncEasyFromAdvanced();
+  updateEasyAssumptions(name);
+  // Cascade
+  updS1();
+}
+
+// Easy-mode scenario tab — same as applyPreset but triggered from the assumptions panel
+function setEasyScenario(name) {
+  applyPreset(name);
+}
+
+// Update the Easy assumptions panel to show current scenario values
+function updateEasyAssumptions(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  const scenarioLabels = { conservative: 'pessimistic', middle: 'central', aggressive: 'optimistic' };
+  const label = scenarioLabels[name] || 'central';
+  if (g('ea_scenario_name')) g('ea_scenario_name').textContent = label;
+  if (g('ea_ret'))   g('ea_ret').textContent   = p.ret.toFixed(1).replace(/\.0$/, '') + '% per year';
+  if (g('ea_alloc')) g('ea_alloc').textContent = p.alloc + '% of fee';
+  const geoStart = p.daccs[0];
+  const geoEnd   = p.daccs[4];
+  if (g('ea_geo')) g('ea_geo').textContent = '$' + geoStart + ' → $' + geoEnd + ' over 100 years';
+  // Forestry: $25 today growing at infl for 100 years
+  const forestEnd = Math.round(25 * Math.pow(1 + p.infl/100, 100));
+  if (g('ea_forest')) g('ea_forest').textContent = '$25 → $' + forestEnd + ' over 100 years';
+  // Update active tab
+  document.querySelectorAll('.ea-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.scenario === name);
+  });
+}
+
+function applyMix(mixName) {
+  if (!MIX_WEIGHTS[mixName]) return;
+  currentMix = mixName;
+  daccsPrices = computeBlendedTrajectory(currentScenario, currentMix);
+  if (typeof updateDaccsVisuals === 'function') updateDaccsVisuals();
+  updateMixPanelTitle();
+  // Mark active mix button
+  document.querySelectorAll('.mix-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mix === mixName);
+  });
+  // Mix change only affects Section 02 onwards
+  updS2();
+}
+
+function updateMixPanelTitle() {
+  const el = g('daccs_panel_title');
+  if (!el) return;
+  el.textContent = currentMix === 'daccs-only'
+    ? 'Geological storage price trajectory'
+    : 'Blended price trajectory · ' + MIX_WEIGHTS[currentMix].label;
+}
+
+// Clear active-preset highlight when user touches any input
+function clearPresetActive() {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+}
+
+// Clear active mix highlight when user drags a curve handle
+function clearMixActive() {
+  document.querySelectorAll('.mix-btn').forEach(b => b.classList.remove('active'));
+}
+
+let s1 = { fee: 0.25, ret: 0.06, infl: 0.02 };
+let s2 = { alloc: 0.50, forest: 0.70 };
+let s3 = { redep: 0.01 };
+
+// DACCS trajectory: 5 anchor points
+const DACCS_YEARS  = [0, 25, 50, 75, 100];
+const DACCS_DEFAULT_PRICES = [1250, 750, 500, 500, 300];
+let daccsPrices = [...DACCS_DEFAULT_PRICES];
+
+// Chart objects
+let chartS1 = null, chartS1Zoom = null, chartS2 = null, chartS3 = null;
+
+// ─── Palette for charts ───
+const P = {
+  primary:     '#8a9f7b',
+  primarySoft: 'rgba(138,159,123,0.14)',
+  accent:      '#a18f5c',
+  accentSoft:  'rgba(161,143,92,0.14)',
+  destructive: '#b5766a',
+  destructiveSoft: 'rgba(181,118,106,0.10)',
+  orange:      '#c89563',
+  fg:          '#ede4d4',
+  fgMuted:     '#a8a096',
+  fgFaint:     '#7a7266',
+  grid:        'rgba(237,228,212,0.06)',
+  tooltipBg:   'rgba(36,34,31,0.97)',
+  tooltipBorder: '#5a5345'
+};
+
+// ─── Formatters ───
+function fmtUSD(v) {
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v<0?'−':'') + '$' + (Math.abs(v)/1e9).toFixed(2) + 'bn';
+  if (a >= 1e6) return (v<0?'−':'') + '$' + (Math.abs(v)/1e6).toFixed(1) + 'm';
+  if (a >= 1e3) return (v<0?'−':'') + '$' + (Math.abs(v)/1e3).toFixed(1) + 'k';
+  return (v<0?'−':'') + '$' + Math.round(Math.abs(v)).toLocaleString();
+}
+function fmtT(v) {
+  if (Math.abs(v) >= 1e6) return (v/1e6).toFixed(2) + 'M tCO₂';
+  if (Math.abs(v) >= 1e3) return (v/1e3).toFixed(1) + 'k tCO₂';
+  return Math.round(v).toLocaleString() + ' tCO₂';
+}
+function fmtPct(v) { return (v*100).toFixed(1) + '%'; }
+function fmtYear(y) {
+  if (y === null) return 'beyond Year 200';
+  if (y === 0) return 'Immediately';
+  return 'Year ' + y;
+}
+function g(id) { return document.getElementById(id); }
+
+// ─── DACCS curve helpers ───
+// Interpolate DACCS price at any year using linear interp between anchors.
+// Floors at $1 to avoid division-by-zero if a handle is dragged to $0.
+function daccsAt(year) {
+  let p;
+  if (year <= DACCS_YEARS[0]) p = daccsPrices[0];
+  else if (year >= DACCS_YEARS[DACCS_YEARS.length-1]) p = daccsPrices[daccsPrices.length-1];
+  else {
+    p = daccsPrices[daccsPrices.length-1];
+    for (let i=0; i<DACCS_YEARS.length-1; i++) {
+      if (year >= DACCS_YEARS[i] && year <= DACCS_YEARS[i+1]) {
+        const t = (year - DACCS_YEARS[i]) / (DACCS_YEARS[i+1] - DACCS_YEARS[i]);
+        p = daccsPrices[i] + t * (daccsPrices[i+1] - daccsPrices[i]);
+        break;
+      }
+    }
+  }
+  return Math.max(p, 1);
+}
+
+// ═══════════════════════════════════════════════
+// SECTION 1
+// ═══════════════════════════════════════════════
+function updS1() {
+  s1.fee  = +g('s1_fee').value  / P0;   // slider is $/tCO₂, fee stored as fraction of credit price
+  s1.ret  = +g('s1_ret').value  / 100;
+  s1.infl = +g('s1_infl').value / 100;
+
+  g('s1_fee_v').textContent  = '$' + (+g('s1_fee').value).toFixed(2) + ' / tCO₂';
+  g('s1_ret_v').textContent  = (+g('s1_ret').value).toFixed(2) + '%';
+  g('s1_infl_v').textContent = (+g('s1_infl').value).toFixed(2) + '% p.a.';
+
+  const premium = s1.fee * VAL_FULL;
+  g('s1_premium').textContent     = fmtUSD(premium);
+  g('s1_premium_sub').textContent = (s1.fee*100).toFixed(2) + '% × $' + P0 + '/t × 58M = ' + fmtUSD(premium);
+
+  // Find crossings
+  const years = Array.from({length:101},(_,i)=>i);
+  const reserve = years.map(t => premium * Math.pow(1+s1.ret, t));
+  const liabFull = years.map(t => VAL_FULL * Math.pow(1+s1.infl, t));
+  const liabBuf  = years.map(t => VAL_BUF  * Math.pow(1+s1.infl, t));
+
+  let yrBuf = null, yrFull = null;
+  for (let t=0; t<=100; t++) {
+    if (yrBuf === null && reserve[t] >= liabBuf[t]) yrBuf = t;
+    if (yrFull === null && reserve[t] >= liabFull[t]) yrFull = t;
+    if (yrBuf !== null && yrFull !== null) break;
+  }
+  // Search beyond 100 if needed
+  function solveCrossingYear(targetMultiple) {
+    // reserve(t) = premium * (1+r)^t; liab(t) = target * (1+i)^t; solve
+    // premium / target = ((1+i)/(1+r))^t  =>  t = ln(premium/target) / ln((1+i)/(1+r))
+    if (premium <= 0) return null;
+    const ratio = premium / targetMultiple;
+    const base  = (1+s1.infl)/(1+s1.ret);
+    if (base >= 1) {
+      // inflation >= return: never crosses unless premium already exceeds target
+      if (ratio >= 1) return 0;
+      return null;
+    }
+    if (ratio >= 1) return 0;
+    const t = Math.log(ratio) / Math.log(base);
+    return t > 0 && isFinite(t) ? Math.ceil(t) : null;
+  }
+  if (yrBuf === null) {
+    const t = solveCrossingYear(VAL_BUF);
+    yrBuf = (t !== null && t <= 200) ? t : null;
+  }
+  if (yrFull === null) {
+    const t = solveCrossingYear(VAL_FULL);
+    yrFull = (t !== null && t <= 200) ? t : null;
+  }
+
+  g('s1_year_buf').textContent  = fmtYear(yrBuf);
+  g('s1_year_full').textContent = fmtYear(yrFull);
+
+  const futureBuf  = VAL_BUF  * Math.pow(1+s1.infl, yrBuf  || 30);
+  const futureFull = VAL_FULL * Math.pow(1+s1.infl, yrFull || 30);
+  g('s1_year_buf_sub').textContent  = yrBuf === null
+    ? 'Fund never overtakes the buffer line at this fee'
+    : 'Fund = ' + fmtUSD(premium*Math.pow(1+s1.ret,yrBuf)) + ' at that year';
+  g('s1_year_full_sub').textContent = yrFull === null
+    ? 'Fund never overtakes the full liability at this fee'
+    : 'Fund = ' + fmtUSD(premium*Math.pow(1+s1.ret,yrFull)) + ' at that year';
+
+  // Full-scale chart
+  if (chartS1) chartS1.destroy();
+  chartS1 = new Chart(g('chart_s1'), {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: 'Fund',
+          data: reserve,
+          borderColor: P.primary,
+          backgroundColor: P.primarySoft,
+          fill: true, tension: 0.3, borderWidth: 2.25, pointRadius: 0
+        },
+        {
+          label: 'Full liability',
+          data: liabFull,
+          borderColor: P.destructive,
+          borderDash: [6,4], borderWidth: 1.8, pointRadius: 0, fill: false
+        },
+        {
+          label: 'Buffer',
+          data: liabBuf,
+          borderColor: P.orange,
+          borderDash: [4,3], borderWidth: 1.5, pointRadius: 0, fill: false
+        }
+      ]
+    },
+    options: chartOpts('Year', v => fmtUSD(v))
+  });
+
+  // Zoomed chart — y-axis capped so the buffer/full-liability lines and their crossings stay visible.
+  // Cap = 1.5× max(full liability, fund) at the crossing year (or year 40 if no crossing).
+  const zoomAnchor = Math.max(yrFull || 40, 40);
+  const yMaxZoom = 1.5 * Math.max(
+    VAL_FULL * Math.pow(1+s1.infl, zoomAnchor),
+    premium  * Math.pow(1+s1.ret,  zoomAnchor)
+  );
+  if (chartS1Zoom) chartS1Zoom.destroy();
+  chartS1Zoom = new Chart(g('chart_s1_zoom'), {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: 'Fund',
+          data: reserve,
+          borderColor: P.primary,
+          backgroundColor: P.primarySoft,
+          fill: true, tension: 0.3, borderWidth: 2.25, pointRadius: 0
+        },
+        {
+          label: 'Full liability',
+          data: liabFull,
+          borderColor: P.destructive,
+          borderDash: [6,4], borderWidth: 1.8, pointRadius: 0, fill: false
+        },
+        {
+          label: 'Buffer',
+          data: liabBuf,
+          borderColor: P.orange,
+          borderDash: [4,3], borderWidth: 1.5, pointRadius: 0, fill: false
+        }
+      ]
+    },
+    options: (() => {
+      const opts = chartOpts('Year', v => fmtUSD(v));
+      opts.scales.y.max = yMaxZoom;
+      opts.scales.y.min = 0;
+      return opts;
+    })()
+  });
+
+  // Status
+  const sb = g('s1_status');
+  if (yrFull !== null && yrFull <= 100) {
+    sb.className = 'status-bar primary';
+    sb.textContent = 'At a ' + fmtPct(s1.fee) + ' warranty fee, the fund covers the full liability by Year ' + yrFull + '. The 15% buffer-equivalent is reached at Year ' + (yrBuf === null ? '—' : yrBuf) + '.';
+  } else if (yrBuf !== null && yrBuf <= 100) {
+    sb.className = 'status-bar accent';
+    sb.textContent = 'The fund covers the 15% buffer-equivalent by Year ' + yrBuf + ' but does not reach full liability within 100 years.';
+  } else {
+    sb.className = 'status-bar destructive';
+    sb.textContent = 'At this fee, the fund cannot overtake even the buffer-equivalent within 100 years. The net real rate (return − inflation) is not enough to close the gap.';
+  }
+
+  // Cascade
+  updS2();
+}
+
+// ═══════════════════════════════════════════════
+// SECTION 2
+// ═══════════════════════════════════════════════
+function updS2() {
+  s2.alloc  = +g('s2_alloc').value / 100;
+  s2.forest = +g('s2_forest').value / 100;
+  g('s2_alloc_v').textContent  = g('s2_alloc').value + '%';
+  g('s2_forest_v').textContent = g('s2_forest').value + '%';
+
+  // Locked from S1
+  const premium = s1.fee * VAL_FULL;
+  g('s2_lock_prem').textContent = fmtUSD(premium);
+  g('s2_lock_fee').textContent  = (s1.fee*100).toFixed(2) + '%';
+  g('s2_lock_ret').textContent  = (s1.ret*100).toFixed(2) + '%';
+  g('s2_lock_infl').textContent = (s1.infl*100).toFixed(2) + '%';
+
+  // Blended price at year t = forestry share × forestry price + (1 − forestry) × geological price
+  // Forestry price = P0 × (1 + infl)^t. Geological = user's daccs curve.
+  function blendedPrice(t) {
+    const forestryPrice = P0 * Math.pow(1+s1.infl, t);
+    const geoPrice = daccsAt(Math.min(t, 100));
+    return s2.forest * forestryPrice + (1 - s2.forest) * geoPrice;
+  }
+
+  const spendNow      = premium * s2.alloc;
+  const compoundStart = premium * (1 - s2.alloc);
+  const tonnesBought  = spendNow / blendedPrice(0);
+
+  g('s2_today_tonnes').textContent = fmtT(tonnesBought);
+  g('s2_today_sub').textContent    = '';
+
+  // Share of buffer covered by today's purchase
+  const bufShare = tonnesBought / V_BUFFER;
+  // Only the geological portion is comparable to the 2024 geological storage market.
+  // At 100% forestry, no geological storage is being bought, so this figure is 0%.
+  const geoSpend = spendNow * (1 - s2.forest);
+  const geoTonnes = geoSpend / daccsAt(0);
+  const DACCS_2024 = 841_000;
+  const globalShare = geoTonnes / DACCS_2024;
+  g('s2_buf_pct').textContent     = (bufShare * 100).toFixed(2) + '%';
+  g('s2_buf_pct_sub').textContent = (globalShare * 100).toFixed(1) + '% of 2024 global geological storage contracted';
+
+  // Crossings: reserve tonnes-equivalent + tonnes bought >= targets
+  function findCross(targetTonnes) {
+    for (let t=0; t<=200; t++) {
+      const reserveT = compoundStart * Math.pow(1+s1.ret, t);
+      const priceT = blendedPrice(t);
+      const coverage = tonnesBought + reserveT / priceT;
+      if (coverage >= targetTonnes) return t;
+    }
+    return null;
+  }
+  function findCrossS1Only(targetTonnes) {
+    for (let t=0; t<=200; t++) {
+      const reserveT = premium * Math.pow(1+s1.ret, t);
+      const priceT = blendedPrice(t);
+      const coverage = reserveT / priceT;
+      if (coverage >= targetTonnes) return t;
+    }
+    return null;
+  }
+  const yrFull    = findCross(V_TOTAL);
+  const yrFullRef = findCrossS1Only(V_TOTAL);
+  const yrBuf     = findCross(V_BUFFER);      // still used by status bar below
+
+  function fmtYr(t) {
+    if (t === null) return 'beyond Year 200';
+    if (t === 0) return 'Immediately';
+    return 'Year ' + t;
+  }
+
+  g('s2_year_full').textContent = fmtYr(yrFull);
+  g('s2_year_full_sub').textContent = 'vs Section 01 alone: ' + fmtYr(yrFullRef);
+
+  // Status
+  const sb = g('s2_status');
+  if (yrFull !== null && yrFull <= 100) {
+    const delta = (yrFullRef !== null) ? (yrFull - yrFullRef) : null;
+    sb.className = 'status-bar primary';
+    sb.textContent = 'Coverage of full portfolio reached at Year ' + yrFull
+      + (delta !== null ? ' — a ' + (delta >= 0 ? '+'+delta : delta) + ' yr shift vs pure compounding.' : '.')
+      + ' Future credit prices drive this as much as the return rate.';
+  } else if (yrBuf !== null && yrBuf <= 100) {
+    sb.className = 'status-bar accent';
+    sb.textContent = 'Coverage of the buffer reached at Year ' + yrBuf + ', but the full portfolio lies beyond 100 yrs at these settings.';
+  } else {
+    sb.className = 'status-bar destructive';
+    sb.textContent = 'Neither target reached within 100 years at these settings.';
+  }
+
+  updS3();
+}
+
+// ═══════════════════════════════════════════════
+// SECTION 3
+// ═══════════════════════════════════════════════
+function updS3() {
+  s3.redep = +g('s3_redep').value / 100;
+  g('s3_redep_v').textContent = (+g('s3_redep').value).toFixed(2) + '%';
+
+  const premium = s1.fee * VAL_FULL;
+  g('s3_lock_prem').textContent  = fmtUSD(premium);
+  g('s3_lock_alloc').textContent = (s2.alloc*100).toFixed(0) + '%';
+  g('s3_lock_ret').textContent   = (s1.ret*100).toFixed(2) + '%';
+  g('s3_lock_infl').textContent  = (s1.infl*100).toFixed(2) + '%';
+
+  // Simulation tracks two quantities in tonnes:
+  //   built(t) — cumulative tonnes physically retired (initial allocation + sum of redeployments)
+  //   swap(t)  — tonnes the reserve could buy if deployed in full at year t (reserve / DACCS_price)
+  // Higher redep → more built but less swap potential (reserve drained)
+  // Lower redep → more swap potential but few tonnes built
+  // Blended price uses S2's forestry/geological split — same rule as Section 02.
+  function blendedPrice(t) {
+    const forestryPrice = P0 * Math.pow(1+s1.infl, t);
+    const geoPrice = daccsAt(Math.min(t, 100));
+    return s2.forest * forestryPrice + (1 - s2.forest) * geoPrice;
+  }
+
+  const spendNow      = premium * s2.alloc;
+  const compoundStart = premium * (1 - s2.alloc);
+  const tonnesBought0 = spendNow / blendedPrice(0);
+
+  const years   = Array.from({length:201},(_,i)=>i); // chart axis 0-200
+  // Per-pathway accumulation with correct per-pathway pricing
+  // (blendedPrice() is an arithmetic-weighted average which does NOT correctly convert
+  //  redep dollars to physical tonnes when the money splits across pathways)
+  const forestryPrice0 = P0;   // forestry starts at $25/tCO₂
+  const geoPrice0      = daccsAt(0);
+  let forestryTot = (spendNow * s2.forest) / forestryPrice0;
+  let geoTot      = (spendNow * (1 - s2.forest)) / geoPrice0;
+  let built = forestryTot + geoTot;                          // ← per-pathway physical tonnes
+
+  const forestryBy = [forestryTot];
+  const geoBy      = [geoTot];
+  const builtBy    = [built];
+  const swapBy     = [compoundStart / daccsAt(0)];   // fund $ / GEOLOGICAL price → geological tonnes buyable
+  const reserveBy  = [compoundStart];
+
+  // Track crossings beyond the chart horizon, up to year 200
+  // Full-portfolio swap uses GEOLOGICAL price and accounts for geological credits already held:
+  //   fund $ >= max(0, V_TOTAL - geoTot) × geoPrice(t)   ← "fund + geoHeld >= 58M in geological"
+  // (Matches the Easy-mode crossover math for consistency.)
+  let yrFullSwap  = (compoundStart >= Math.max(0, V_TOTAL - geoTot) * daccsAt(0)) ? 0 : null;
+  let yrBufBuilt  = (built >= V_BUFFER) ? 0 : null;
+  let yrFullBuilt = (built >= V_TOTAL) ? 0 : null;
+
+  let r = compoundStart;
+  for (let t=1; t<=200; t++) {
+    r = r * (1 + s1.ret);
+    const redepAmount = r * s3.redep;
+    r -= redepAmount;
+    const geoPriceT = daccsAt(Math.min(t, 100));
+    const forestryPriceT = P0 * Math.pow(1+s1.infl, t);
+    // Per-pathway allocation of the redeployment spend
+    forestryTot += (redepAmount * s2.forest)       / forestryPriceT;
+    geoTot      += (redepAmount * (1 - s2.forest)) / geoPriceT;
+    built = forestryTot + geoTot;
+    const swap = r / geoPriceT;                              // geological-tonnes capacity of the fund
+    if (t <= 200) {
+      builtBy.push(built);
+      swapBy.push(swap);
+      reserveBy.push(r);
+      forestryBy.push(forestryTot);
+      geoBy.push(geoTot);
+    }
+    // Fund-end: fund reserve $ + geological already held × geoPrice >= V_TOTAL × geoPrice
+    // (equivalently: r >= (V_TOTAL - geoTot) × geoPrice)
+    if (yrFullSwap  === null && r >= Math.max(0, V_TOTAL - geoTot) * geoPriceT) yrFullSwap = t;
+    if (yrBufBuilt  === null && built >= V_BUFFER) yrBufBuilt  = t;
+    if (yrFullBuilt === null && built >= V_TOTAL)  yrFullBuilt = t;
+  }
+
+  function fmtYr3(y) {
+    if (y === null) return 'beyond Year 200';
+    if (y === 0) return 'Immediately';
+    return 'Year ' + y;
+  }
+  g('s3_built_buf').textContent   = fmtYr3(yrBufBuilt);
+  g('s3_built_full').textContent  = fmtYr3(yrFullBuilt);
+  g('s3_cross_year').textContent  = fmtYr3(yrFullSwap);
+
+  // Build the chart — two lines (tonnes) + two target lines
+  if (chartS3) chartS3.destroy();
+  chartS3 = new Chart(g('chart_s3'), {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: 'Cumulative tonnes bought',
+          data: builtBy,
+          borderColor: P.accent,
+          backgroundColor: P.accentSoft,
+          fill: true, tension: 0.3, borderWidth: 2.25, pointRadius: 0
+        },
+        {
+          label: 'Financial reserve in geological tonnes',
+          data: swapBy,
+          borderColor: P.primary,
+          backgroundColor: 'transparent',
+          borderWidth: 2.25, tension: 0.3, pointRadius: 0, fill: false
+        },
+        {
+          label: 'Full liability',
+          data: years.map(() => V_TOTAL),
+          borderColor: P.destructive,
+          borderDash: [6,4], borderWidth: 1.8, pointRadius: 0, fill: false
+        },
+        {
+          label: 'Buffer liability',
+          data: years.map(() => V_BUFFER),
+          borderColor: P.orange,
+          borderDash: [4,3], borderWidth: 1.5, pointRadius: 0, fill: false
+        }
+      ]
+    },
+    options: chartOpts('Year', v => fmtT(v))
+  });
+
+  const sb = g('s3_status');
+  if (s3.redep === 0) {
+    sb.className = 'status-bar destructive';
+    sb.textContent = 'At 0% deployment, the reserve compounds as cash but nothing flows into credits beyond the initial allocation. No tonnes added, no climate benefit — just a growing claim on dollars.';
+  } else if (yrBufBuilt !== null && yrFullSwap !== null) {
+    sb.className = 'status-bar primary';
+    sb.textContent = 'Physical credits cover the buffer at Year ' + yrBufBuilt + '. Fund ends at Year ' + yrFullSwap + ' when the reserve can swap the remainder into geological storage.';
+  } else if (yrBufBuilt !== null) {
+    sb.className = 'status-bar accent';
+    sb.textContent = 'Physical credits cover the buffer at Year ' + yrBufBuilt + '. Fund does not reach full-portfolio geological coverage within 200 years.';
+  } else {
+    sb.className = 'status-bar destructive';
+    sb.textContent = 'Neither physical credits nor reserve capacity cover the buffer within 200 years at these settings.';
+  }
+
+  // ─── EASY mode: credits-by-40 and credits-by-10 milestones ───
+  const EASY_YR = 40;
+  const EASY_YR_EARLY = 10;
+  const DACCS_2024_MARKET = 841_000;
+  if (g('easy_credits_by40')) {
+    const forestryAt40 = forestryBy[EASY_YR];
+    const geoAt40      = geoBy[EASY_YR];
+    const totalAt40    = forestryAt40 + geoAt40;
+    const pct40 = (totalAt40 / V_BUFFER * 100).toFixed(0);
+    g('easy_credits_by40').textContent = pct40 + '%';
+    g('easy_credits_by40_sub').textContent = 'of typical buffer (' + fmtT(totalAt40) + ')';
+    const marketMult = geoAt40 / DACCS_2024_MARKET;
+    const marketPhrase = marketMult >= 2
+      ? marketMult.toFixed(1) + '× today\'s global contracted market'
+      : (marketMult * 100).toFixed(0) + '% of today\'s global contracted market';
+    g('easy_credits_by40_detail').innerHTML =
+      '<strong>' + marketPhrase + '</strong> for geological storage (' + fmtT(geoAt40) + ')';
+    // Alert: buffer coverage reached during typical crediting period
+    const alertEl = g('easy_credits_by40_alert');
+    if (alertEl) {
+      alertEl.style.display = (totalAt40 >= V_BUFFER) ? 'block' : 'none';
+    }
+  }
+  if (g('easy_credits_by10')) {
+    const forestryAt10 = forestryBy[EASY_YR_EARLY];
+    const geoAt10      = geoBy[EASY_YR_EARLY];
+    const totalAt10    = forestryAt10 + geoAt10;
+    const pct10 = (totalAt10 / V_BUFFER * 100).toFixed(0);
+    g('easy_credits_by10').textContent = pct10 + '%';
+    g('easy_credits_by10_sub').textContent = 'of typical buffer (' + fmtT(totalAt10) + ')';
+    const marketMult10 = geoAt10 / DACCS_2024_MARKET;
+    const marketPhrase10 = marketMult10 >= 2
+      ? marketMult10.toFixed(1) + '× today\'s global contracted market'
+      : (marketMult10 * 100).toFixed(0) + '% of today\'s global contracted market';
+    g('easy_credits_by10_detail').innerHTML =
+      '<strong>' + marketPhrase10 + '</strong> for geological storage (' + fmtT(geoAt10) + ')';
+  }
+
+  // ─── EASY mode: chart with geological-cost coverage targets ───
+  // Left Y-axis ($ linear, proper $0): Fund · Cost of buffer coverage · Cost of full portfolio coverage
+  // Right Y-axis (tonnes linear): Credits held (blended) · Buffer volume (8.7M) threshold
+  // Chart ENDS at crossover year (or Year 200 if no crossover)
+  const easyCanvas = g('chart_easy');
+  if (easyCanvas) {
+    // First compute the crossover year using a full 0-200 simulation of the two racing series
+    const reserveFullSeries = [];
+    const fullCoverageFullSeries = [];
+    const netGrowth = (1 + s1.ret) * (1 - s3.redep);
+    for (let t = 0; t <= 200; t++) {
+      reserveFullSeries.push(compoundStart * Math.pow(netGrowth, t));
+      const geoT = daccsAt(Math.min(t, 100));
+      const remainingFull = Math.max(0, V_TOTAL - geoBy[t]);
+      fullCoverageFullSeries.push(remainingFull * geoT);
+    }
+    let yrFullGeo = null;
+    for (let t = 0; t <= 200; t++) {
+      if (reserveFullSeries[t] >= fullCoverageFullSeries[t]) { yrFullGeo = t; break; }
+    }
+    if (g('easy_year_full')) {
+      g('easy_year_full').textContent = yrFullGeo === null ? '>200 yrs' : (yrFullGeo === 0 ? 'Immediately' : ('Year ' + yrFullGeo));
+    }
+    // Chart truncates at crossover year (or 200 if none)
+    const chartEndYear = yrFullGeo === null ? 200 : yrFullGeo;
+    const chartYears = Array.from({length: chartEndYear + 1}, (_, i) => i);
+    const reserveDollars = reserveFullSeries.slice(0, chartEndYear + 1);
+    const fullCoverageGeo = fullCoverageFullSeries.slice(0, chartEndYear + 1);
+    const creditReserveTonnes = chartYears.map(t => forestryBy[t] + geoBy[t]);
+    const bufferVolLine = chartYears.map(() => V_BUFFER);
+    const portfolioVolLine = chartYears.map(() => V_TOTAL);
+    // Y-axis max: high enough to always show the starting cost of full-portfolio coverage
+    const yMaxEasy = 1.1 * fullCoverageGeo[0];
+
+    if (chartEasy) chartEasy.destroy();
+    chartEasy = new Chart(easyCanvas, {
+      type: 'line',
+      data: {
+        labels: chartYears,
+        datasets: [
+          {
+            label: 'Fund ($)',
+            data: reserveDollars,
+            borderColor: P.primary,
+            backgroundColor: P.primarySoft,
+            fill: true, tension: 0.3, borderWidth: 2.25, pointRadius: 0,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Cost of full portfolio replacement (geological)',
+            data: fullCoverageGeo,
+            borderColor: P.destructive,
+            borderDash: [6,4], borderWidth: 1.8, pointRadius: 0, fill: false,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Credit reserve (tCO₂)',
+            data: creditReserveTonnes,
+            borderColor: P.accent,
+            backgroundColor: 'transparent',
+            borderWidth: 2.25, tension: 0.3, pointRadius: 0, fill: false,
+            yAxisID: 'y1'
+          },
+          {
+            label: 'Typical buffer volume (tCO₂)',
+            data: bufferVolLine,
+            borderColor: P.orange,
+            borderDash: [2,4], borderWidth: 1.4, pointRadius: 0, fill: false,
+            yAxisID: 'y1'
+          },
+          {
+            label: 'Full portfolio volume (tCO₂)',
+            data: portfolioVolLine,
+            borderColor: P.destructive,
+            borderDash: [2,4], borderWidth: 1.4, pointRadius: 0, fill: false,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            display: true, position: 'top',
+            labels: { color: P.fgMuted, font: { size: 11 }, boxWidth: 20, padding: 10 }
+          },
+          tooltip: {
+            backgroundColor: P.tooltipBg, titleColor: P.fg, bodyColor: P.fgMuted,
+            borderColor: P.tooltipBorder, borderWidth: 1, padding: 12,
+            callbacks: {
+              label: (ctx) => {
+                const isTonnes = ctx.dataset.yAxisID === 'y1';
+                if (isTonnes) return ctx.dataset.label + ': ' + fmtT(ctx.parsed.y);
+                return ctx.dataset.label + ': ' + fmtUSD(ctx.parsed.y);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Year', color: P.fgMuted, font: { size: 12 } },
+            grid: { color: P.grid },
+            ticks: { color: P.fgMuted, font: { size: 11 }, maxTicksLimit: 11 }
+          },
+          y: {
+            type: 'linear',
+            position: 'left',
+            min: 0,
+            max: yMaxEasy,
+            title: { display: true, text: 'Dollars ($)', color: P.fgMuted, font: { size: 12 } },
+            grid: { color: P.grid },
+            ticks: {
+              color: P.fgMuted, font: { size: 11 },
+              callback: (v) => fmtUSD(v)
+            }
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            min: 0,
+            max: 60_000_000,
+            title: { display: true, text: 'Volume (tCO₂)', color: P.fgMuted, font: { size: 12 } },
+            grid: { drawOnChartArea: false },
+            ticks: {
+              color: P.fgMuted, font: { size: 11 },
+              callback: (v) => fmtT(v)
+            }
+          }
+        }
+      }
+    });
+
+    // ─── Outcome card: total carbon removals delivered by fund end ───
+    // CaR values pulled from the active scenario (Lee et al., 2026 calibrations)
+    const activeScenario = PRESETS[currentScenario] || PRESETS.middle;
+    const CAR_FORESTRY   = activeScenario.carF;
+    const CAR_GEOLOGICAL = activeScenario.carG;
+    if (g('outcome_year')) {
+      if (yrFullGeo === null) {
+        g('outcome_year').textContent = '>200 yrs';
+        g('outcome_effective').textContent = '—';
+        g('outcome_vs').textContent = 'Fund does not reach full-portfolio coverage within horizon';
+        ['outcome_forest_nominal','outcome_forest_effective','outcome_geo_nominal','outcome_geo_effective']
+          .forEach(id => g(id).textContent = '—');
+      } else {
+        const forestryDelivered = V_TOTAL + forestryBy[yrFullGeo];
+        const geoDelivered      = geoBy[yrFullGeo] + V_TOTAL;
+        const forestryEffective = forestryDelivered * (1 - CAR_FORESTRY);
+        const geoEffective      = geoDelivered      * (1 - CAR_GEOLOGICAL);
+        const totalEffective    = forestryEffective + geoEffective;
+        const ratio             = totalEffective / V_TOTAL;
+        // Effective price at day 0: total upfront cost (initial credit purchase + premium) / effective tonnes delivered
+        const totalUpfrontCost  = V_TOTAL * P0 + premium;
+        const effectivePrice    = totalUpfrontCost / totalEffective;
+        g('outcome_year').textContent = yrFullGeo === 0 ? 'Immediately' : ('Year ' + yrFullGeo);
+        g('outcome_effective').textContent = fmtT(totalEffective) + ' effective';
+        g('outcome_vs').textContent =
+          ratio.toFixed(2) + '× the ' + fmtT(V_TOTAL) + ' initially contracted';
+        g('outcome_forest_nominal').textContent   = fmtT(forestryDelivered);
+        g('outcome_forest_effective').textContent = fmtT(forestryEffective);
+        g('outcome_forest_car').textContent       = (CAR_FORESTRY   * 100).toFixed(CAR_FORESTRY   < 0.1 ? 2 : 0);
+        g('outcome_geo_nominal').textContent      = fmtT(geoDelivered);
+        g('outcome_geo_effective').textContent    = fmtT(geoEffective);
+        g('outcome_geo_car').textContent          = (CAR_GEOLOGICAL * 100).toFixed(CAR_GEOLOGICAL < 0.1 ? 2 : 0);
+      }
+    }
+  }
+}
+
+
+// ═══════════════════════════════════════════════
+// Shared chart options
+// ═══════════════════════════════════════════════
+function chartOpts(xTitle, yFmt, yLog) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        labels: {
+          color: P.fgMuted,
+          font: { size: 11, family: "'Source Serif 4', serif" },
+          boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'rectRounded'
+        }
+      },
+      tooltip: {
+        backgroundColor: P.tooltipBg,
+        titleColor: P.fg,
+        bodyColor: P.fgMuted,
+        borderColor: P.tooltipBorder,
+        borderWidth: 1,
+        padding: 10,
+        titleFont: { family: "'Source Serif 4', serif", weight: '600' },
+        bodyFont:  { family: "'JetBrains Mono', monospace", size: 11 },
+        callbacks: {
+          label: ctx => '  ' + ctx.dataset.label + ': ' + yFmt(ctx.raw)
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: P.grid, drawTicks: false },
+        border: { color: P.grid },
+        ticks: { color: P.fgFaint, maxTicksLimit: 11, font: { size: 10, family: "'JetBrains Mono', monospace" } },
+        title: { display: true, text: xTitle, color: P.fgFaint, font: { size: 11, family: "'Source Serif 4', serif" } }
+      },
+      y: {
+        grid: { color: P.grid, drawTicks: false },
+        border: { color: P.grid },
+        ticks: { color: P.fgFaint, font: { size: 10, family: "'JetBrains Mono', monospace" }, callback: yFmt }
+      }
+    }
+  };
+}
+
+// ═══════════════════════════════════════════════
+// DRAGGABLE DACCS SVG CURVE
+// ═══════════════════════════════════════════════
+const SVG_W = 700, SVG_H = 260;
+const PAD_L = 50, PAD_R = 20, PAD_T = 18, PAD_B = 30;
+const PLOT_W = SVG_W - PAD_L - PAD_R;
+const PLOT_H = SVG_H - PAD_T - PAD_B;
+const PRICE_MIN = 0, PRICE_MAX = 1500;
+
+function priceToY(p) {
+  const t = (p - PRICE_MIN) / (PRICE_MAX - PRICE_MIN);
+  return PAD_T + (1 - t) * PLOT_H;
+}
+function yToPrice(y) {
+  const t = 1 - (y - PAD_T) / PLOT_H;
+  return Math.max(PRICE_MIN, Math.min(PRICE_MAX, PRICE_MIN + t * (PRICE_MAX - PRICE_MIN)));
+}
+function yearToX(y) {
+  return PAD_L + (y / 100) * PLOT_W;
+}
+
+// ─── DACCS SVG: build structure once, then update positions on drag ───
+// The previous version rebuilt innerHTML on every drag move, which destroyed
+// the element holding pointer capture. Now we build named elements once and
+// only mutate their attributes/text on subsequent updates.
+let daccsBuilt = false;
+
+function buildDaccsSvg() {
+  const svg = g('daccs_svg');
+  let html = '';
+
+  // Background grid - horizontal price lines
+  const priceTicks = [0, 250, 500, 750, 1000, 1250, 1500];
+  priceTicks.forEach(p => {
+    if (p < PRICE_MIN || p > PRICE_MAX) return;
+    const y = priceToY(p);
+    html += `<line class="daccs-grid" x1="${PAD_L}" y1="${y}" x2="${SVG_W-PAD_R}" y2="${y}" />`;
+    html += `<text class="daccs-axis-label" x="${PAD_L-8}" y="${y+3.5}" text-anchor="end">$${p}</text>`;
+  });
+
+  // Vertical year lines
+  [0, 25, 50, 75, 100].forEach(yr => {
+    const x = yearToX(yr);
+    html += `<line class="daccs-grid" x1="${x}" y1="${PAD_T}" x2="${x}" y2="${SVG_H-PAD_B}" />`;
+    html += `<text class="daccs-axis-label" x="${x}" y="${SVG_H-PAD_B+16}" text-anchor="middle">Yr ${yr}</text>`;
+  });
+
+  // Curve placeholders — filled later by updateDaccsVisuals
+  html += `<path id="daccs_fill" class="daccs-curve" d="" />`;
+  html += `<path id="daccs_line" d="" stroke="${P.accent}" stroke-width="2" fill="none" />`;
+
+  // Handles + price labels
+  DACCS_YEARS.forEach((yr, i) => {
+    const x = yearToX(yr);
+    html += `<circle class="daccs-handle" data-idx="${i}" id="daccs_h_${i}" cx="${x}" cy="0" r="9" />`;
+    html += `<text class="daccs-axis-label" id="daccs_lbl_${i}" x="${x}" y="0" text-anchor="middle" fill="${P.fg}"></text>`;
+  });
+
+  svg.innerHTML = html;
+
+  // Wire up listeners ONCE on each handle. These elements now persist for the lifetime of the page.
+  DACCS_YEARS.forEach((yr, i) => {
+    const h = g('daccs_h_' + i);
+    h.addEventListener('pointerdown', startDrag);
+  });
+
+  daccsBuilt = true;
+}
+
+function updateDaccsVisuals() {
+  // Move handles + labels
+  DACCS_YEARS.forEach((yr, i) => {
+    const x = yearToX(yr);
+    const y = priceToY(daccsPrices[i]);
+    const h = g('daccs_h_' + i);
+    if (h) { h.setAttribute('cx', x); h.setAttribute('cy', y); }
+    const lbl = g('daccs_lbl_' + i);
+    if (lbl) { lbl.setAttribute('x', x); lbl.setAttribute('y', y - 14); lbl.textContent = '$' + Math.round(daccsPrices[i]); }
+  });
+
+  // Rebuild curve path
+  let pathD = '';
+  DACCS_YEARS.forEach((yr, i) => {
+    const x = yearToX(yr);
+    const y = priceToY(daccsPrices[i]);
+    pathD += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+  });
+  const lastX = yearToX(100);
+  const firstX = yearToX(0);
+  const fillD = pathD + `L${lastX},${SVG_H-PAD_B} L${firstX},${SVG_H-PAD_B} Z`;
+  const fill = g('daccs_fill');
+  const line = g('daccs_line');
+  if (fill) fill.setAttribute('d', fillD);
+  if (line) line.setAttribute('d', pathD);
+
+  // Readout
+  g('daccs_readout_text').textContent =
+    `Today $${Math.round(daccsPrices[0])} → Yr25 $${Math.round(daccsPrices[1])} → Yr50 $${Math.round(daccsPrices[2])} → Yr75 $${Math.round(daccsPrices[3])} → Yr100 $${Math.round(daccsPrices[4])}`;
+}
+
+function renderDaccs() {
+  if (!daccsBuilt) buildDaccsSvg();
+  updateDaccsVisuals();
+}
+
+let dragIdx = null;
+let dragHandle = null;
+
+function startDrag(e) {
+  e.preventDefault();
+  dragIdx = +e.currentTarget.dataset.idx;
+  dragHandle = e.currentTarget;
+  dragHandle.classList.add('active');
+  dragHandle.setPointerCapture(e.pointerId);
+  dragHandle.addEventListener('pointermove', onDrag);
+  dragHandle.addEventListener('pointerup', endDrag);
+  dragHandle.addEventListener('pointercancel', endDrag);
+  dragHandle.addEventListener('lostpointercapture', endDrag);
+}
+function onDrag(e) {
+  if (dragIdx === null) return;
+  e.preventDefault();
+  const svg = g('daccs_svg');
+  const rect = svg.getBoundingClientRect();
+  const svgY = ((e.clientY - rect.top) / rect.height) * SVG_H;
+  daccsPrices[dragIdx] = yToPrice(svgY);
+  updateDaccsVisuals();
+  clearPresetActive();
+  clearMixActive();
+  updS2();
+}
+function endDrag(e) {
+  if (dragIdx === null) return;
+  if (dragHandle) {
+    dragHandle.classList.remove('active');
+    dragHandle.removeEventListener('pointermove', onDrag);
+    dragHandle.removeEventListener('pointerup', endDrag);
+    dragHandle.removeEventListener('pointercancel', endDrag);
+    dragHandle.removeEventListener('lostpointercapture', endDrag);
+  }
+  dragIdx = null;
+  dragHandle = null;
+}
+
+function resetDaccs() {
+  daccsPrices = [...DACCS_DEFAULT_PRICES];
+  updateDaccsVisuals();
+  updS2();
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+renderDaccs();
+updateEasyAssumptions('middle');
+updS1();
+</script>
+</body>
+</html>
