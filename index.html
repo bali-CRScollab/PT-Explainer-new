@@ -1429,6 +1429,25 @@ body[data-mode="advanced"] .easy-only  { display: none !important; }
       </div>
     </div>
 
+    <div class="easy-assumptions-panel">
+      <div class="easy-assumptions-header">
+        <div class="easy-assumptions-heading">Modelling done under <span id="ea_scenario_name">central</span> assumptions</div>
+        <div class="easy-assumptions-tabs">
+          <button class="ea-tab" data-scenario="conservative" onclick="setEasyScenario('conservative')">Pessimistic</button>
+          <button class="ea-tab active" data-scenario="middle" onclick="setEasyScenario('middle')">Central</button>
+          <button class="ea-tab" data-scenario="aggressive" onclick="setEasyScenario('aggressive')">Optimistic</button>
+        </div>
+      </div>
+      <div class="easy-assumptions-values">
+        <span class="easy-assumption"><span class="easy-assumption-k">Return on fund</span> <span class="easy-assumption-v" id="ea_ret">6% per year</span></span>
+        <span class="easy-assumption"><span class="easy-assumption-k">Credit allocation today</span> <span class="easy-assumption-v" id="ea_alloc">50% of fee</span></span>
+        <span class="easy-assumption"><span class="easy-assumption-k">Geological storage price</span> <span class="easy-assumption-v" id="ea_geo">$1250 → $300 over 100 years</span></span>
+        <span class="easy-assumption"><span class="easy-assumption-k">Forestry price</span> <span class="easy-assumption-v" id="ea_forest">$25 → $181 over 100 years</span></span>
+      </div>
+      <div class="easy-assumptions-note">Toggle any of these assumptions individually — including the geological price trajectory and the credit allocation split — in <a href="#" onclick="setMode('advanced'); return false;">Advanced mode</a>.</div>
+    </div>
+
+
     <div class="easy-controls">
       <div class="easy-slider-card">
         <div class="easy-slider-label">
@@ -1488,25 +1507,6 @@ body[data-mode="advanced"] .easy-only  { display: none !important; }
       </div>
       <div class="easy-chart-canvas"><canvas id="chart_easy"></canvas></div>
     </div>
-
-    <div class="easy-assumptions-panel">
-      <div class="easy-assumptions-header">
-        <div class="easy-assumptions-heading">Modelling done under <span id="ea_scenario_name">central</span> assumptions</div>
-        <div class="easy-assumptions-tabs">
-          <button class="ea-tab" data-scenario="conservative" onclick="setEasyScenario('conservative')">Pessimistic</button>
-          <button class="ea-tab active" data-scenario="middle" onclick="setEasyScenario('middle')">Central</button>
-          <button class="ea-tab" data-scenario="aggressive" onclick="setEasyScenario('aggressive')">Optimistic</button>
-        </div>
-      </div>
-      <div class="easy-assumptions-values">
-        <span class="easy-assumption"><span class="easy-assumption-k">Return on fund</span> <span class="easy-assumption-v" id="ea_ret">6% per year</span></span>
-        <span class="easy-assumption"><span class="easy-assumption-k">Credit allocation today</span> <span class="easy-assumption-v" id="ea_alloc">50% of fee</span></span>
-        <span class="easy-assumption"><span class="easy-assumption-k">Geological storage price</span> <span class="easy-assumption-v" id="ea_geo">$1250 → $300 over 100 years</span></span>
-        <span class="easy-assumption"><span class="easy-assumption-k">Forestry price</span> <span class="easy-assumption-v" id="ea_forest">$25 → $181 over 100 years</span></span>
-      </div>
-      <div class="easy-assumptions-note">Toggle any of these assumptions individually — including the geological price trajectory and the credit allocation split — in <a href="#" onclick="setMode('advanced'); return false;">Advanced mode</a>.</div>
-    </div>
-
     <div class="easy-outcome-card">
       <div class="easy-outcome-eyebrow">Cumulative carbon removals delivered by fund end (<span id="outcome_year">—</span>)</div>
       <div class="easy-outcome-hero">
