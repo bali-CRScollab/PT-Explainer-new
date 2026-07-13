@@ -1439,10 +1439,10 @@ body[data-mode="advanced"] .easy-only  { display: none !important; }
         </div>
       </div>
       <div class="easy-assumptions-values">
-        <span class="easy-assumption"><span class="easy-assumption-k">Return on fund</span> <span class="easy-assumption-v" id="ea_ret">6% per year</span></span>
-        <span class="easy-assumption"><span class="easy-assumption-k">Credit allocation today</span> <span class="easy-assumption-v" id="ea_alloc">50% of fee</span></span>
         <span class="easy-assumption"><span class="easy-assumption-k">Geological storage price</span> <span class="easy-assumption-v" id="ea_geo">$1250 → $300 over 100 years</span></span>
         <span class="easy-assumption"><span class="easy-assumption-k">Forestry price</span> <span class="easy-assumption-v" id="ea_forest">$25 → $181 over 100 years</span></span>
+        <span class="easy-assumption"><span class="easy-assumption-k">Return on fund</span> <span class="easy-assumption-v" id="ea_ret">6% per year</span></span>
+        <span class="easy-assumption"><span class="easy-assumption-k">Credit allocation today</span> <span class="easy-assumption-v" id="ea_alloc">50% of fee</span></span>
       </div>
       <div class="easy-assumptions-note">Toggle any of these assumptions individually — including the geological price trajectory and the credit allocation split — in <a href="#" onclick="setMode('advanced'); return false;">Advanced mode</a>.</div>
     </div>
@@ -1876,9 +1876,9 @@ let currentMix = 'daccs-only';
 // today's allocation to engineered credits, and annual redeployment rate.
 const PRESETS = {
   conservative: {
-    fee: 50, ret: 4.5, infl: 3.5,
+    fee: 25, ret: 4.5, infl: 3.5,
     daccs: [1500, 1500, 1000, 700, 700],
-    alloc: 50, forest: 50, redep: 0.5,
+    alloc: 50, forest: 70, redep: 1.0,
     // CaR (Lee et al., 2026): Pessimistic uses California single-project (>70%) forestry
     // and poorly-regulated onshore geological (17%)
     carF: 0.70, carG: 0.17
@@ -1892,9 +1892,9 @@ const PRESETS = {
     carF: 0.60, carG: 0.01
   },
   aggressive: {
-    fee: 15, ret: 8, infl: 1,
+    fee: 25, ret: 8, infl: 1,
     daccs: [800, 200, 100, 100, 100],
-    alloc: 50, forest: 70, redep: 1.5,
+    alloc: 50, forest: 70, redep: 1.0,
     // CaR: well-diversified portfolio at 100-project level (~57.6% empirical corr),
     // rounded to 50% as an approximation of further cross-region diversification;
     // geological uses well-regulated offshore floor (0.15%)
